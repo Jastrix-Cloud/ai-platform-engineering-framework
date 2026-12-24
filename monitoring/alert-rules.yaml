@@ -1,0 +1,17 @@
+apiVersion: coreos.com
+kind: PrometheusRule
+metadata:
+  name: ai-agent-loop-killswitch
+  namespace: ai-agents
+spec:
+  groups:
+  - name: agent-anomaly-detection
+    rules:
+    - alert: RogueAgentInfiniteLoop
+      expr: rate(container_cpu_usage_seconds_total{namespace="ai-agents"}[3m]) > 0.85
+      for: 3m
+      labels:
+        severity: critical
+        action: auto-terminate-pod
+      annotations:
+        summary: "AI Agent pod {{ $labels.pod }} exceeded 85% CPU for 3m (suspected logic loop)."
